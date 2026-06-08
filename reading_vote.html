@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 독서, 왜 읽으시나요?</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --parchment: #ede5d0;
+  --dark-brown: #2c1f0e;
+  --mid-brown: #5c3d1e;
+  --warm-gold: #c8922a;
+  --soft-gold: #e8c060;
+  --ink: #1a1209;
+  --muted: #8a7560;
+  --card-bg: #faf6ee;
+  --shadow: rgba(44,31,14,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Serif KR', serif;
+  background: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* Warm ambient glow */
+body::after {
+  content: '';
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(200,146,42,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 540px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.header-deco {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--warm-gold);
+  text-transform: uppercase;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 300;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.header-deco::before, .header-deco::after {
+  content: '';
+  display: inline-block;
+  height: 1px;
+  width: 50px;
+  background: linear-gradient(to right, transparent, var(--warm-gold));
+}
+.header-deco::after { background: linear-gradient(to left, transparent, var(--warm-gold)); }
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark-brown);
+  line-height: 1.4;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.header .sub {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 300;
+  font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 1.5rem 0;
+  color: var(--warm-gold);
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--parchment), var(--warm-gold));
+}
+.divider::after { background: linear-gradient(to left, transparent, var(--parchment), var(--warm-gold)); }
+.divider-icon { font-size: 14px; }
+
+/* Vote cards */
+.vote-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(200,146,42,0.25);
+  border-radius: 4px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 6px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+/* Left accent line */
+.vote-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--parchment);
+  transition: background 0.3s;
+}
+
+.vote-card:hover {
+  border-color: rgba(200,146,42,0.55);
+  box-shadow: 0 4px 16px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.vote-card:active { transform: scale(0.988); }
+
+.vote-card.voted {
+  border-color: rgba(200,146,42,0.6);
+  background: #fdf8ed;
+  box-shadow: 0 4px 18px rgba(200,146,42,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.vote-card.voted::before { background: var(--warm-gold); }
+
+/* Ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(200,146,42,0.25);
+  animation: ripple-anim 0.55s ease-out forwards;
+  pointer-events: none;
+  transform: scale(0);
+}
+@keyframes ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Number badge */
+.num-badge {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--parchment);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: border-color 0.3s, color 0.3s;
+  background: rgba(255,255,255,0.5);
+}
+.vote-card.voted .num-badge {
+  border-color: var(--warm-gold);
+  color: var(--warm-gold);
+}
+
+.text-block { flex: 1; min-width: 0; }
+.label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--warm-gold);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.desc {
+  font-size: 14px;
+  color: var(--dark-brown);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* Progress bar */
+.bar-wrap {
+  margin-top: 7px;
+  height: 2px;
+  background: var(--parchment);
+  border-radius: 1px;
+}
+.bar-fill {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--warm-gold);
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Count */
+.count-block { text-align: right; flex-shrink: 0; }
+.count-num {
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--dark-brown);
+  font-family: 'Noto Serif KR', serif;
+  display: block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s;
+}
+.count-num.bump {
+  animation: countBump 0.35s ease-out;
+  color: var(--warm-gold);
+}
+@keyframes countBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+.count-pct {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 300;
+}
+
+/* My vote badge */
+.my-badge {
+  position: absolute;
+  top: 8px; right: 10px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--warm-gold);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.vote-card.voted .my-badge { opacity: 1; transform: translateY(0); }
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.total-text {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.total-text strong { color: var(--mid-brown); font-weight: 500; }
+.hint {
+  font-size: 11px;
+  color: var(--parchment);
+  letter-spacing: 0.06em;
+}
+
+/* Book spine deco */
+.spine-deco {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+.spine {
+  width: 14px;
+  height: 60px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+/* floating particles on vote */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  font-size: 18px;
+  animation: floatUp 1s ease-out forwards;
+  z-index: 999;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-80px) scale(0.4); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Book spines decoration -->
+  <div class="spine-deco">
+    <div class="spine" style="background:#8B4513; height:55px;"></div>
+    <div class="spine" style="background:#2c5f2e; height:68px;"></div>
+    <div class="spine" style="background:#c8922a; height:50px;"></div>
+    <div class="spine" style="background:#4a3728; height:72px;"></div>
+    <div class="spine" style="background:#8b2635; height:58px;"></div>
+    <div class="spine" style="background:#1a4a6b; height:65px;"></div>
+    <div class="spine" style="background:#5c3d1e; height:48px;"></div>
+  </div>
+
+  <div class="header">
+    <div class="header-deco">Book Talk</div>
+    <h1>📚 독서, 왜 읽으시나요?</h1>
+    <p class="sub">가장 가까운 이유 하나를 골라주세요</p>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <div id="cards"></div>
+
+  <div class="footer">
+    <div class="total-text">지금까지 <strong id="totalCount">0</strong>명이 함께했습니다</div>
+    <div class="hint">※ 중복 투표 가능 · 계속 눌러도 돼요</div>
+  </div>
+</div>
+
+<script>
+const OPTIONS = [
+  { key: 'knowledge', num: '01', label: '지식', desc: '새로운 정보와 배움을 얻기 위해', particle: '💡' },
+  { key: 'growth',   num: '02', label: '성장', desc: '생각의 폭을 넓히고 더 나은 사람이 되기 위해', particle: '🌱' },
+  { key: 'healing',  num: '03', label: '힐링', desc: '마음을 쉬게 하고 스트레스를 해소하기 위해', particle: '☕' },
+  { key: 'fun',      num: '04', label: '재미', desc: '이야기와 콘텐츠 자체를 즐기기 위해', particle: '✨' },
+];
+
+const COUNTS_KEY = 'rdvote_v3_counts';
+const MYVOTE_KEY = 'rdvote_v3_myvote';
+
+let counts = { knowledge: 0, growth: 0, healing: 0, fun: 0 };
+let myVote = null;
+let bumping = {};
+
+function load() {
+  try {
+    const c = localStorage.getItem(COUNTS_KEY);
+    if (c) counts = JSON.parse(c);
+    myVote = localStorage.getItem(MYVOTE_KEY) || null;
+  } catch(e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem(COUNTS_KEY, JSON.stringify(counts));
+    if (myVote) localStorage.setItem(MYVOTE_KEY, myVote);
+  } catch(e) {}
+}
+
+function spawnParticle(x, y, emoji) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = emoji;
+  p.style.left = (x - 12) + 'px';
+  p.style.top = (y - 12) + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+}
+
+function spawnRipple(card, e) {
+  const rect = card.getBoundingClientRect();
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  card.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+function vote(key, cardEl, e) {
+  const opt = OPTIONS.find(o => o.key === key);
+
+  // Always increment (중복 가능)
+  counts[key] = (counts[key] || 0) + 1;
+  myVote = key;
+  save();
+
+  // Effects
+  spawnRipple(cardEl, e);
+  spawnParticle(e.clientX, e.clientY, opt.particle);
+
+  bumping[key] = true;
+  render();
+  setTimeout(() => { bumping[key] = false; render(); }, 400);
+}
+
+function total() { return Object.values(counts).reduce((a,b)=>a+b,0); }
+
+function render() {
+  const t = total();
+  document.getElementById('totalCount').textContent = t.toLocaleString();
+  const container = document.getElementById('cards');
+  const prevCards = {};
+  container.querySelectorAll('.vote-card').forEach(c => prevCards[c.dataset.key] = c);
+
+  // update in place if possible
+  OPTIONS.forEach(opt => {
+    const c = counts[opt.key] || 0;
+    const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+    const isVoted = myVote === opt.key;
+    const isBump = bumping[opt.key];
+
+    if (prevCards[opt.key]) {
+      const card = prevCards[opt.key];
+      card.className = 'vote-card' + (isVoted ? ' voted' : '');
+      const numEl = card.querySelector('.count-num');
+      numEl.textContent = c.toLocaleString();
+      numEl.className = 'count-num' + (isBump ? ' bump' : '');
+      card.querySelector('.count-pct').textContent = pct + '%';
+      card.querySelector('.bar-fill').style.width = pct + '%';
+    } else {
+      const card = document.createElement('div');
+      card.className = 'vote-card' + (isVoted ? ' voted' : '');
+      card.dataset.key = opt.key;
+      card.innerHTML = `
+        <span class="my-badge">내 선택 ✓</span>
+        <div class="num-badge">${opt.num}</div>
+        <div class="text-block">
+          <div class="label">${opt.label}</div>
+          <div class="desc">${opt.desc}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;"></div></div>
+        </div>
+        <div class="count-block">
+          <span class="count-num${isBump ? ' bump' : ''}">${c.toLocaleString()}</span>
+          <div class="count-pct">${pct}%</div>
+        </div>
+      `;
+      card.addEventListener('click', (e) => vote(opt.key, card, e));
+      container.appendChild(card);
+    }
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>
